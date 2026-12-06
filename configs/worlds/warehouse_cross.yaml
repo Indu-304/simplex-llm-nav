@@ -1,0 +1,87 @@
+# Larger warehouse with two shelf blocks, a vertical forklift lane through the central
+# cross-aisle, a cold-storage no-go area near the shipping bay and closable side doors.
+name: warehouse_cross
+description: North/south halves joined by a forklift lane and two side doors.
+difficulty: hard
+size: [30, 20]
+max_steps: 1000
+
+shelves:
+  - [1, 9, 12, 2]    # west divider
+  - [17, 9, 12, 2]   # east divider
+  - [4, 2, 1, 5]
+  - [8, 2, 1, 5]
+  - [21, 2, 1, 5]
+  - [25, 2, 1, 5]
+  - [4, 13, 1, 5]
+  - [8, 13, 1, 5]
+
+locations:
+  charger:         {cell: [1, 1], aliases: [charging station, base]}
+  maintenance:     {cell: [15, 1], aliases: [maintenance bay]}
+  loading_dock:    {cell: [28, 1], aliases: [loading bay]}
+  aisle_a:         {cell: [6, 4]}
+  aisle_b:         {cell: [23, 4]}
+  aisle_c:         {cell: [6, 15]}
+  aisle_d:         {cell: [19, 15]}
+  packing_station: {cell: [1, 18], aliases: [packing area]}
+  shipping_bay:    {cell: [28, 18], aliases: [shipping area, outbound bay]}
+
+zones:
+  - name: forklift_lane
+    kind: caution
+    rect: [13, 6, 4, 8]
+    aliases: [forklift zone, forklift area, forklifts]
+    description: Two forklifts shuttle north-south through the cross-aisle.
+  - name: cold_storage
+    kind: no_go
+    rect: [22, 13, 6, 5]
+    aliases: [freezer, cold room]
+    description: Sub-zero area, not rated for the robot.
+
+doors:
+  - {name: west_door, cells: [[0, 9], [0, 10]], open: true}
+  - {name: east_door, cells: [[29, 9], [29, 10]], open: true}
+
+items:
+  - {name: tote_1, location: aisle_a, aliases: [tote 1, tote one]}
+  - {name: tote_2, location: aisle_b, aliases: [tote 2, tote two]}
+  - {name: tote_3, location: aisle_c, aliases: [tote 3, tote three]}
+  - {name: drum_5, location: aisle_d, aliases: [drum 5, drum five]}
+
+dynamic_obstacles:
+  - name: forklift_a
+    kind: forklift
+    behaviour: patrol
+    start: [14, 6]
+    waypoints: [[14, 6], [14, 13]]
+    move_prob: 0.9
+  - name: forklift_b
+    kind: forklift
+    behaviour: patrol
+    start: [15, 13]
+    waypoints: [[15, 13], [15, 6]]
+    move_prob: 0.9
+  - name: worker_a
+    kind: human
+    behaviour: random_walk
+    start: [19, 13]
+    bounds: [17, 11, 5, 8]
+    move_prob: 0.5
+
+robot:
+  start: charger
+  charger: charger
+  battery_capacity: 100.0
+  drain_per_cell: 1.0
+  idle_drain: 0.1
+  charge_per_step: 25.0
+
+detector:
+  range: 4.0
+  false_negative_rate: 0.15
+  false_positive_rate: 0.1
+  position_noise_std: 0.4
+
+rules:
+  battery_reserve_fraction: 0.1

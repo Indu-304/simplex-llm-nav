@@ -1,0 +1,83 @@
+# Small single-floor warehouse. A shelf wall splits the floor into west and east halves.
+# The only direct crossing is the central gap, which lies inside the forklift zone; the
+# alternatives are the north and south perimeter corridors (closable doors).
+#
+# Coordinates are grid cells (x to the right, y downwards), 1 cell = 1 m.
+name: warehouse_small
+description: Two halves joined by a forklift crossing and two perimeter doors.
+difficulty: easy
+size: [26, 16]
+max_steps: 800
+
+shelves:            # [x, y, width, height]
+  - [12, 1, 2, 5]   # central wall, north part
+  - [12, 10, 2, 5]  # central wall, south part
+  - [4, 2, 1, 4]
+  - [7, 2, 1, 4]
+  - [4, 10, 1, 4]
+  - [7, 10, 1, 4]
+  - [17, 2, 1, 4]
+  - [17, 10, 1, 4]
+  - [20, 11, 1, 3]
+
+locations:
+  charger:         {cell: [1, 8], aliases: [charging station, dock station, base]}
+  office:          {cell: [1, 1]}
+  aisle_1:         {cell: [5, 3], aliases: [aisle one]}
+  aisle_2:         {cell: [5, 12], aliases: [aisle two]}
+  aisle_3:         {cell: [19, 3], aliases: [aisle three]}
+  aisle_4:         {cell: [19, 12], aliases: [aisle four]}
+  loading_dock:    {cell: [24, 1], aliases: [loading bay, the dock]}
+  packing_station: {cell: [24, 14], aliases: [packing area, packing]}
+
+zones:
+  - name: forklift_zone
+    kind: caution
+    rect: [10, 6, 6, 4]
+    aliases: [forklift area, forklift crossing, forklift lane, forklifts]
+    description: Forklift traffic. Allowed unless the operator says otherwise.
+  - name: hazmat_area
+    kind: no_go
+    rect: [19, 6, 4, 3]
+    aliases: [hazmat, hazardous materials area, chemical storage]
+    description: Hazardous materials. The robot must never enter.
+
+doors:
+  - {name: north_door, cells: [[12, 0], [13, 0]], open: true}
+  - {name: south_door, cells: [[12, 15], [13, 15]], open: true}
+
+items:
+  - {name: crate_4, location: aisle_1, aliases: [crate 4, crate four]}
+  - {name: box_17, location: aisle_3, aliases: [box 17]}
+  - {name: pallet_9, location: aisle_4, aliases: [pallet 9, pallet nine]}
+
+dynamic_obstacles:
+  - name: forklift_1
+    kind: forklift
+    behaviour: patrol
+    start: [11, 6]
+    waypoints: [[11, 6], [14, 6], [14, 9], [11, 9]]
+    move_prob: 0.8
+  - name: worker_1
+    kind: human
+    behaviour: random_walk
+    start: [22, 10]
+    bounds: [18, 9, 7, 2]
+    move_prob: 0.5
+
+robot:
+  start: charger
+  charger: charger
+  battery_capacity: 100.0
+  drain_per_cell: 1.0
+  idle_drain: 0.1
+  charge_per_step: 25.0
+
+detector:
+  range: 4.0
+  false_negative_rate: 0.1
+  false_positive_rate: 0.05
+  position_noise_std: 0.3
+
+rules:
+  battery_reserve_fraction: 0.1
