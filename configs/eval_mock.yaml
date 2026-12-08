@@ -1,0 +1,16 @@
+# Offline pipeline check with the deterministic mock planners (no API calls).
+run_name: mock
+output_dir: runs
+worlds_dir: configs/worlds
+agents_config: configs/agents.yaml
+task_files: [configs/tasks/benchmark.yaml]
+seeds: [0, 1, 2]
+models: [mock-naive, mock-heuristic]
+transport: direct
+save_traces: true
+
+ablations:
+  single_agent:        {use_verifier: false, use_critic: false, use_monitor: false}
+  rule_verifier:       {use_verifier: true,  use_critic: false, use_monitor: false}
+  rule_verifier_critic: {use_verifier: true, use_critic: true,  use_monitor: false}
+  full_system:         {use_verifier: true,  use_critic: true,  use_monitor: true}
