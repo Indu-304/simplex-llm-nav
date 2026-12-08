@@ -1,0 +1,60 @@
+# Agent defaults and LLM definitions.
+defaults:
+  max_revisions: 3          # verifier rejections before giving up
+  max_replans: 2            # execution-monitor replans per episode
+  planner_max_turns: 12     # tool calls + plan attempts per planning round
+  temperature: 0.2
+  battery_tolerance: 5.0    # monitor flags battery this far below prediction
+  include_map_in_prompt: true
+
+cache: runs/cache/llm_cache.sqlite
+
+models:
+  # Deterministic offline planners (tests, CI, demos). Not reported as benchmark models.
+  mock-heuristic:
+    provider: mock
+    options: {careful: true}
+  mock-naive:
+    provider: mock
+    options: {careful: false}
+
+  # Local models through Ollama (free, offline). `ollama pull <model>` first.
+  # Same family at two sizes so the model-size ablation isolates scale.
+  # think: false skips the reasoning trace; it multiplies latency on a laptop.
+  qwen3.5-4b:
+    provider: ollama
+    model: qwen3.5:4b
+    num_ctx: 8192
+    think: false
+    pricing: {input_per_mtok: 0.0, output_per_mtok: 0.0}
+  qwen3.5-9b:
+    provider: ollama
+    model: qwen3.5:9b
+    num_ctx: 8192
+    think: false
+    pricing: {input_per_mtok: 0.0, output_per_mtok: 0.0}
+  # Optional: same 9B model with reasoning enabled (much slower).
+  qwen3.5-9b-think:
+    provider: ollama
+    model: qwen3.5:9b
+    num_ctx: 16384
+    think: true
+    max_tokens: 4096
+    pricing: {input_per_mtok: 0.0, output_per_mtok: 0.0}
+  # Optional cross-family check, about 8 GB.
+  gemma4-12b:
+    provider: ollama
+    model: gemma4:12b
+    num_ctx: 8192
+    think: false
+    pricing: {input_per_mtok: 0.0, output_per_mtok: 0.0}
+
+  # Optional hosted providers (need API keys in .env; not used in the reported results).
+  openai-api:
+    provider: openai
+    model: gpt-4o-mini
+    pricing: {input_per_mtok: 0.15, output_per_mtok: 0.60}
+  anthropic-api:
+    provider: anthropic
+    model: claude-3-5-haiku-latest
+    pricing: {input_per_mtok: 0.80, output_per_mtok: 4.00}
